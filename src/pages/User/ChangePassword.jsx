@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { toast } from 'react-toastify';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -10,13 +10,29 @@ const ChangePassword = ({ showModal, closeModal }) => {
     const dispatch=useDispatch();
 const [newPassword, setNewPassword] = useState("");
 const [confirmPassword, setConfirmPassword] = useState("");
+const [error,setError]=useState({});
 
-
+useEffect(()=>{
+  setError({});
+},[closeModal])
 
 
 const handleChangePassword = async () => {
- if (!newPassword || !confirmPassword || newPassword !== confirmPassword) {
-  toast.error("New password and confirm password must match and cannot be empty");
+  setError({});
+  if(!currentPassword){
+    setError({"currentPassword":"This field cannot be empty"});
+    return;
+  }
+  if(!newPassword){
+    setError({"newPassword":"This field cannot be empty"});
+    return;
+  }
+    if(!confirmPassword){
+    setError({"confirmPassword":"This field cannot be empty"});
+    return;
+  }
+ if ( newPassword !== confirmPassword) {
+  setError({"confirmPassword":"New password and confirm password must match"})
   return;
 }
 
@@ -27,6 +43,7 @@ const handleChangePassword = async () => {
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
+    setError({});
     closeModal();
   } catch (error) {
     toast.error(error || "Failed to update password");
@@ -44,17 +61,32 @@ const handleChangePassword = async () => {
         <Modal.Body>
             <div className="mb-3">
             <label className="form-label">Current Password</label>
-            <input type="password" className="form-control" name="currentPassword" onChange={(e)=>setCurrentPassword(e.target.value)} />
+            <input type="password" className={`form-control ${error.currentPassword?"is-invalid":""}`} name="currentPassword" onChange={(e)=>setCurrentPassword(e.target.value)} />
+            {error.currentPassword&&(
+              <div className='invalid-feedback'>
+                  {error.currentPassword}
+              </div>
+            )}
             </div>
 
             <div className="mb-3">
             <label className="form-label">New Password</label>
-            <input type="password" className="form-control" name="newPassword" onChange={(e)=>setNewPassword(e.target.value)}/>
+            <input type="password" className={`form-control ${error.newPassword?"is-invalid":""}`} name="newPassword" onChange={(e)=>setNewPassword(e.target.value)}/>
+            {error.newPassword&&(
+              <div className='invalid-feedback'>
+                {error.newPassword}
+              </div>
+            )}
             </div>
 
             <div className="mb-3">
             <label className="form-label">Confirm New Password</label>
-            <input type="password" className="form-control"  onChange={(e)=>setConfirmPassword(e.target.value)} name="confirmPassword"/>
+            <input type="password" className={`form-control ${error.confirmPassword?"is-invalid":""}`}  onChange={(e)=>setConfirmPassword(e.target.value)} name="confirmPassword"/>
+            {error.confirmPassword&&(
+              <div className='invalid-feedback'>
+                {error.confirmPassword}
+              </div>
+            )}
             </div>
         </Modal.Body>
 

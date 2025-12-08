@@ -33,8 +33,8 @@ const updatePassword=async(currentPassword,newPassword)=>{
 
 
 
-const getAllUsers = async (search = "") => {
-  const res = await axiosInstance.get(`/admin/users?search=${search}`);
+const getAllUsers = async (search ,page) => {
+  const res = await axiosInstance.get(`/admin/users?pageNo=${page}&search=${search}`);
   return res.data;
 };
 

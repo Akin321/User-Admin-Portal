@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom';
 import { getAllUsers } from '../../features/user/userSlice';
 import { deleteUser } from '../../features/user/userSlice';
 import { Modal,Button } from 'react-bootstrap';
 import { logout } from '../../features/auth/authSlice';
 import { toast } from 'react-toastify';
+import { setPage } from '../../features/user/userSlice';
 
 const AdminDashboard = () => {
   const [search,setSearch]=useState("");
   const {loading,users}=useSelector((state)=>state.user)
+  const {page,totalPage}=useSelector((state)=>state.user);
   const dispatch=useDispatch();
   const navigate=useNavigate();
   const [showModal, setShowModal] = useState(false);
@@ -32,9 +34,9 @@ const AdminDashboard = () => {
   };
 
   useEffect(()=>{
-    dispatch(getAllUsers(search));
+    dispatch(getAllUsers({search,page}));
    
-  },[dispatch,search])
+  },[dispatch,page])
 
 const handleLogout = async () => {
   try {
@@ -99,7 +101,7 @@ const handleLogout = async () => {
       <div className='input-group mb-4'>
         <input type="text" className='form-control' 
         placeholder='search by name or email' value={search} onChange={(e)=>setSearch(e.target.value)} />
-        <button className='btn btn-primary' onClick={()=>dispatch(getAllUsers(search))}>Search</button>
+        <button className='btn btn-primary' onClick={()=>dispatch(getAllUsers(search,page))}>Search</button>
       </div>
 
        {/* Users Table */}
@@ -140,8 +142,43 @@ const handleLogout = async () => {
           </tbody>
         </table>
        )}
-      
+
+       <div className='d-flex flex-column justify-content-center align-items-center'>
+
+        <div style={{ marginTop: "10px" }}>
+        <button disabled={page === 0} onClick={()=>dispatch(setPage(page-1))}>
+          Prev
+        </button>
+
+        <span style={{ margin: "0 10px" }}>
+          Page {page + 1} / {totalPage}
+        </span>
+
+        <button disabled={page + 1 === totalPage} onClick={()=>dispatch(setPage(page+1))}>
+          Next 
+        </button>
+      </div>
+
+      {/* Page Number Buttons */}
+      <div style={{ marginTop: "10px" }}>
+        {[...Array(totalPage).keys()].map((p) => (
+          <button
+            key={p}
+            style={{
+              margin: "3px",
+              padding: "5px 10px",
+              backgroundColor: page === p ? "#ddd" : "#fff",
+            }}
+            onClick={()=>dispatch(setPage(p))}
+          >
+            {p + 1}
+          </button>
+        ))}
+      </div>
     </div>
+    </div>
+      
+
     </>
   )
 }

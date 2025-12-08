@@ -56,9 +56,9 @@ export const uploadImage = createAsyncThunk(
 
 export const getAllUsers = createAsyncThunk(
   "user/getAllUsers",
-  async (search, thunkAPI) => {
+  async ({ search ="", page = 0 }, thunkAPI) => {
     try {
-      return await userService.getAllUsers(search);
+      return await userService.getAllUsers(search,page);
     } catch (err) {
       return thunkAPI.rejectWithValue(err.response?.data || "Error fetching users");
     }
@@ -120,9 +120,11 @@ export const deleteUser = createAsyncThunk(
 
 
 const initialState = {
-  profile: null,       // logged-in user's profile
-  users: [],            // all users (admin side)
-  userDetails:null,        //speific user by id  
+  profile: null,       
+  users: [],      
+  page:0,
+  totalPage:0,    
+  userDetails:null,      
   loading: false,
   error: null,
   success: false,
@@ -139,6 +141,10 @@ const userSlice = createSlice({
       state.error = null;
       state.success = false;
     },
+    setPage:(state,action)=>{
+      console.log(action.payload);
+      state.page=action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder
@@ -177,7 +183,9 @@ const userSlice = createSlice({
       })
       .addCase(getAllUsers.fulfilled, (state, action) => {
         state.loading = false;
-        state.users = action.payload;
+        state.users = action.payload.content;
+        state.page=action.payload.number;
+        state.totalPage=action.payload.totalPages;
       })
       .addCase(getAllUsers.rejected, (state, action) => {
         state.loading = false;
@@ -210,5 +218,5 @@ const userSlice = createSlice({
   },
 });
 
-export const { resetUserState } = userSlice.actions;
+export const { resetUserState,setPage } = userSlice.actions;
 export default userSlice.reducer;
